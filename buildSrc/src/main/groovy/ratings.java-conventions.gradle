@@ -13,13 +13,12 @@ dependencies {
 
 configurations.implementation.extendsFrom(configurations.annotationProcessor)
 
-compileJava {
-    options.release = 11
-}
-
 java {
     withJavadocJar()
     withSourcesJar()
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
 }
 
 javadoc {

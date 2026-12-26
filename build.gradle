@@ -1,6 +1,6 @@
 plugins {
         id 'org.sonarqube' version "4.0.0.2929"
-        id 'me.qoomon.git-versioning' version '5.1.1'
+        id 'me.qoomon.git-versioning' version '7.0.0'
         id 'base'
 }
 
