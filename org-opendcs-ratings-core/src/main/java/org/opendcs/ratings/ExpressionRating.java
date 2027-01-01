@@ -80,7 +80,6 @@ public class ExpressionRating extends AbstractRating {
 		synchronized(this) {
 			super._setData(erc);
 			setExpression(erc.expression);
-			observationTarget = new Observable();
 		}
 
 	}
@@ -394,7 +393,6 @@ public class ExpressionRating extends AbstractRating {
 			boolean active,
 			String description) throws RatingException {
 		synchronized(this) {
-			if (observationTarget == null) observationTarget = new Observable();
 			setOfficeId(officeId);
 			setRatingSpecId(ratingSpecId);
 			setRatingUnitsId(ratingUnitsId);
