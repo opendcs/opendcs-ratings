@@ -8,7 +8,6 @@
 
 package org.opendcs.ratings;
 
-import hec.lang.Observable;
 import hec.util.TextUtil;
 import mil.army.usace.hec.metadata.UnitUtil;
 import mil.army.usace.hec.metadata.UnitsConversionException;
@@ -186,7 +185,6 @@ public class VirtualRating extends AbstractRating {
 	 * Default constructor
 	 */
 	public VirtualRating() {
-		init();
 	}
 	/**
 	 * Constructor from VirtualRatingContainer object
@@ -194,18 +192,9 @@ public class VirtualRating extends AbstractRating {
 	 * @throws RatingException on error
 	 */
 	public VirtualRating(VirtualRatingContainer vrc) throws RatingException {
-		init();
 		setData(vrc);
 	}
 
-	/**
-	 * performs common initialization tasks
-	 */
-	protected void init() {
-		synchronized(this) {
-			if (observationTarget == null) observationTarget = new Observable();
-		}
-	}
 	/**
 	 * @return the connections string
 	 */

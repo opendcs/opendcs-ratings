@@ -11,8 +11,6 @@ package org.opendcs.ratings;
 import hec.lang.Observable;
 import org.opendcs.ratings.io.RatingValueContainer;
 
-import java.util.Observer;
-
 import static hec.lang.Const.UNDEFINED_DOUBLE;
 
 /**
@@ -20,12 +18,8 @@ import static hec.lang.Const.UNDEFINED_DOUBLE;
  *
  * @author Mike Perryman
  */
-public class RatingValue implements Observer {
-	/**
-	 * Object that provides the Observable-by-composition functionality
-	 */
-	
-	protected Observable observationTarget;
+public class RatingValue {
+
 	/**
 	 * The independent value
 	 */
@@ -77,7 +71,6 @@ public class RatingValue implements Observer {
 		this.indValue = indValue;
 		this.depValue = depValue;
 		if (note != null && !note.isEmpty()) this.note = note;
-		observationTarget = new Observable();
 		this.hasDepTable = false;
 	}
 	/**
@@ -88,7 +81,6 @@ public class RatingValue implements Observer {
 	public RatingValue(double indValue, TableRating depValues) {
 		this.indValue = indValue;
 		this.depTable = depValues;
-		observationTarget = new Observable();
 		this.hasDepTable = true;
 	}
 	/**
@@ -110,7 +102,6 @@ public class RatingValue implements Observer {
 			depTable = new TableRating(rvc.depTable);
 			hasDepTable = true;
 		}
-		observationTarget = new Observable();
 	}
 	/**
 	 * Retrieves the independent value
@@ -125,8 +116,6 @@ public class RatingValue implements Observer {
 	 */
 	public void setIndValue(double indValue) {
 		this.indValue = indValue;
-		observationTarget.setChanged();
-		observationTarget.notifyObservers();
 	}
 	/**
 	 * Retrieves the dependent values
@@ -142,11 +131,8 @@ public class RatingValue implements Observer {
 	 * @param depValue The new dependent value
 	 */
 	public void setDepValue(double depValue) {
-		if (depTable != null) depTable.deleteObserver(this);
 		depTable = null;
 		this.depValue = depValue;
-		observationTarget.setChanged();
-		observationTarget.notifyObservers();
 	}
 	/**
 	 * Retrieves the note
@@ -199,9 +185,6 @@ public class RatingValue implements Observer {
 		if (depTable == null) throw new RatingException("Cannot set dependent values to a null table.");
 		this.depValue = UNDEFINED_DOUBLE;
 		this.depTable = depTable;
-		this.depTable.addObserver(this);
-		observationTarget.setChanged();
-		observationTarget.notifyObservers();
 	}
 	/**
 	 * Retrieves a RatingValueContainer for the object
@@ -221,7 +204,6 @@ public class RatingValue implements Observer {
 	 * @throws RatingException on error
 	 */
 	public void setData(RatingValueContainer rvc) throws RatingException {
-		if (depTable != null) depTable.deleteObserver(this);
 		indValue = rvc.indValue;
 		if (rvc.depTable == null) {
 			depValue = rvc.depValue;
@@ -235,33 +217,8 @@ public class RatingValue implements Observer {
 			depTable = new TableRating(rvc.depTable);
 			hasDepTable = true;
 		}
-		observationTarget.setChanged();
-		observationTarget.notifyObservers();
 	}
-	/* (non-Javadoc)
-	 * @see java.util.Observer#update(java.util.Observable, java.lang.Object)
-	 */
-	@Override
-	public void update(java.util.Observable arg0, Object arg1) {
-		observationTarget.setChanged();
-		observationTarget.notifyObservers();
-	}
-	/**
-	 * Registers an Observer to be notified when this object is modified
-	 * @param o The Observer object to be notified
-	 * @see java.util.Observer
-	 */
-	public void addObserver(Observer o) {
-		observationTarget.addObserver(o);
-	}
-	/**
-	 * De-registers an Observer from being notified when this object is modified
-	 * @param o The Observer object to no longer be notified
-	 * @see java.util.Observer
-	 */
-	public void deleteObserver(Observer o) {
-		observationTarget.deleteObserver(o);
-	}
+
 	/* (non-Javadoc)
 	 * @see java.lang.Object#equals(java.lang.Object)
 	 */

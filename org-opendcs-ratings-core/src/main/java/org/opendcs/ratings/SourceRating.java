@@ -9,13 +9,11 @@
 package org.opendcs.ratings;
 
 import hec.hecmath.HecMathException;
-import hec.hecmath.TimeSeriesMath;
 import hec.hecmath.computation.ComputationException;
 import hec.hecmath.computation.Constants.Notation;
 import hec.hecmath.computation.MathExpression;
 import hec.hecmath.computation.VariableSet;
 import hec.io.Conversion;
-import hec.io.TimeSeriesContainer;
 import hec.lang.Const;
 import hec.lang.Observable;
 import hec.util.TextUtil;
@@ -61,15 +59,11 @@ public class SourceRating implements IRating, VerticalDatum {
 		 * The expected data units of the math expression or rating set
 		 */
 		protected String[] dataUnits = null;
-		/**
-		 * Object that provides the Observable-by-composition functionality
-		 */
-		protected Observable observationTarget;
+
 		/**
 		 * Default constructor
 		 */
 		public SourceRating() {
-			this.observationTarget = new Observable();
 		}
 		/**
 		 * Public constructor from SourceRatingContainer object
@@ -77,7 +71,6 @@ public class SourceRating implements IRating, VerticalDatum {
 		 * @throws RatingException on error
 		 */
 		public SourceRating(SourceRatingContainer src) throws RatingException {
-			this.observationTarget = new Observable();
 			setData(src);
 		}
 		/**
@@ -87,7 +80,6 @@ public class SourceRating implements IRating, VerticalDatum {
 		 * @throws RatingException on error
 		 */
 		public SourceRating(RatingSet ratingSet, String[] ratingUnits) throws RatingException {
-			this.observationTarget = new Observable();
 			setRatingSet(ratingSet, ratingUnits);
 		}
 		/**
@@ -97,7 +89,6 @@ public class SourceRating implements IRating, VerticalDatum {
 		 * @throws RatingException on error
 		 */
 		public SourceRating(RatingSet ratingSet, String ratingUnitsId) throws RatingException {
-			this.observationTarget = new Observable();
 			setRatingSet(ratingSet, ratingUnitsId);
 		}
 		/**
@@ -106,7 +97,6 @@ public class SourceRating implements IRating, VerticalDatum {
 		 * @throws RatingException on error
 		 */
 		public SourceRating(RatingSet ratingSet) throws RatingException {
-			this.observationTarget = new Observable();
 			setRatingSet(ratingSet);
 		}
 		/**
@@ -819,188 +809,7 @@ public class SourceRating implements IRating, VerticalDatum {
 			}
 			return results;
 		}
-		/* (non-Javadoc)
-		 * @see org.opendcs.IRating#rate(hec.io.TimeSeriesContainer)
-		 */
-		@Override
-		public TimeSeriesContainer rate(TimeSeriesContainer tsc) throws RatingException {
-			TimeSeriesContainer results;
-			if (ratings != null) {
-				results = ratings.rate(tsc);
-			}
-			else if (mathExpression != null) {
-				// we don't have enough information to set parameter, type, or units.
-				results = new TimeSeriesContainer();
-				tsc.clone(results);
-				double[] values = Arrays.copyOf(tsc.values, tsc.values.length);
-				try {
-					UnitUtil.convertUnits(values, tsc.units, ratingUnits[0]);
-				}
-				catch (UnitsConversionException e) {
-					throw new RatingException(e);
-				}
-				results.values = rate(values);
-			}
-			else {
-				throw new RatingException("Source rating has no information.");
-			}
-			return results;
-		}
-		/* (non-Javadoc)
-		 * @see org.opendcs.IRating#rate(hec.io.TimeSeriesContainer[])
-		 */
-		@Override
-		public TimeSeriesContainer rate(TimeSeriesContainer[] tscs) throws RatingException {
-			TimeSeriesContainer results;
-			if (ratings != null) {
-				results = ratings.rate(tscs);
-			}
-			else if (mathExpression != null) {
-				// we don't have enough information to set parameter, type, or units.
-				results = new TimeSeriesContainer();
-				tscs[0].clone(results);
-				TimeZone tz = TimeZone.getTimeZone(String.format("Etc/GMT+%+d", -tscs[0].timeZoneRawOffset));
-				IndependentValuesContainer ivc = RatingUtil.tscsToIvc(tscs, ratingUnits, tz, true, true);
-				VariableSet vars = mathExpression.getVariables();
-				results.numberValues = ivc.valTimes.length;
-				results.times = new int[results.numberValues];
-				results.values = new double[results.numberValues];
-				try {
-					for (int i = 0; i < results.numberValues; ++i) {
-						results.times[i] = Conversion.toMinutes(ivc.valTimes[i]);
-						vars.reset();
-						for (int v = 0; v < vars.getVariableCount(); ++v) {
-							vars.getVariable("$I"+(v+1)).setValue(ivc.indVals[v][i]);
-						}
-						results.values[i] = mathExpression.evaluate();
-					}
-				}
-				catch (ComputationException e) {
-					throw new RatingException(e);
-				}
-				if (results.numberValues != tscs[0].numberValues) {
-					//---------------------//
-					// change the interval //
-					//---------------------//
-					if (results.numberValues == 0) {
-						results.startTime = 0;
-						results.endTime = 0;
-					}
-					else {
-						results.startTime = results.times[0];
-						results.endTime = results.times[results.times.length-1];
-					}
-					int intvl;
-					if (results.numberValues == 1) {
-						intvl = 0;
-					}
-					else {
-						intvl = results.times[1] = results.times[0];
-						for (int i = 2; i < results.numberValues; ++i) {
-							if (results.times[i] - results.times[i-1] != intvl) {
-								intvl = 0;
-								break;
-							}
-						}
-					}
-					Interval cwmsIntvl = null;
-                    try {
-                        cwmsIntvl = IntervalFactory.findAny(IntervalFactory.equalsMinutes(intvl)).orElseThrow();
-                    }
-					catch (NoSuchElementException e) {}
-					String intvlStr = cwmsIntvl == null ? "0" : cwmsIntvl.getInterval();
-					String[] parts = TextUtil.split(results.fullName, "/");
-					if (parts.length == 8) {
-						// DSS pathname
-						if (intvlStr.equals("0")) {
-							if (results.numberValues < 2) {
-								intvlStr = "IR-MONTH";
-							}
-							else {
-								double numPerDay = results.numberValues / ((results.endTime - results.startTime) / 1440.);
-								if (numPerDay > 100.) {
-									intvlStr = "IR-DAY";
-								}
-								else if (numPerDay > 100. / 30.) {
-									intvlStr = "IR-MONTH";
-								}
-								else if (numPerDay > 100. / 365.) {
-									intvlStr = "IR-YEAR";
-								}
-								else if (numPerDay > 100. / 3650.) {
-									intvlStr = "IR-DECADE";
-								}
-								else {
-									intvlStr = "IR-CENTURY";
-								}
-							}
-						}
-						else {
-							intvlStr = intvlStr.toUpperCase()
-					                   .replaceFirst("S$", "")
-					                   .replace("MINUTE", "MIN")
-					                   .replace("MONTH", "MON");
-							parts[5] = intvlStr;
-						}
-						results.fullName = TextUtil.join("/", parts);
-					}
-					else {
-						parts = TextUtil.split(results.fullName, ".");
-						if (parts.length == 6) {
-							// CWMS tsid
-							parts[3] = intvlStr;
-							results.fullName = TextUtil.join(".", parts);
-						}
-					}
-				}
-			}
-			else {
-				throw new RatingException("Source rating has no information.");
-			}
-			return results;
-		}
-		/* (non-Javadoc)
-		 * @see org.opendcs.IRating#rate(hec.hecmath.TimeSeriesMath)
-		 */
-		@Override
-		public TimeSeriesMath rate(TimeSeriesMath tsm) throws RatingException {
-			TimeSeriesMath results;
-			if (ratings != null) {
-				results = ratings.rate(tsm);
-			}
-			else if (mathExpression != null) {
-				try {
-					TimeSeriesContainer tsc = rate((TimeSeriesContainer)tsm.getData());
-					results = new TimeSeriesMath(tsc);
-				}
-				catch (HecMathException e) {
-					throw new RatingException(e);
-				}
-			}
-			else {
-				throw new RatingException("Source rating has no information.");
-			}
-			return results;
-		}
-		/* (non-Javadoc)
-		 * @see org.opendcs.IRating#rate(hec.hecmath.TimeSeriesMath[])
-		 */
-		@Override
-		public TimeSeriesMath rate(TimeSeriesMath[] tsms) throws RatingException {
-			TimeSeriesMath results;
-			TimeSeriesContainer[] tscs = new TimeSeriesContainer[tsms.length];
-			try {
-				for (int i = 0; i < tscs.length; ++i) {
-						tscs[i] = (TimeSeriesContainer)tsms[i].getData();
-				}
-				TimeSeriesContainer tsc = rate(tscs);
-				results = new TimeSeriesMath(tsc);
-			}
-			catch (HecMathException e) {
-				throw new RatingException(e);
-			}
-			return results;
-		}
+
 		/* (non-Javadoc)
 		 * @see org.opendcs.IRating#reverseRate(double)
 		 */
@@ -1086,40 +895,7 @@ public class SourceRating implements IRating, VerticalDatum {
 			}
 			return results;
 		}
-		/* (non-Javadoc)
-		 * @see org.opendcs.IRating#reverseRate(hec.io.TimeSeriesContainer)
-		 */
-		@Override
-		public TimeSeriesContainer reverseRate(TimeSeriesContainer tsc) throws RatingException {
-			TimeSeriesContainer results;
-			if (ratings != null) {
-				results = ratings.reverseRate(tsc);
-			}
-			else if (mathExpression != null) {
-				throw new RatingException("Cannot reverse rate a source rating formula");
-			}
-			else {
-				throw new RatingException("Source rating has no information.");
-			}
-			return results;
-		}
-		/* (non-Javadoc)
-		 * @see org.opendcs.IRating#reverseRate(hec.hecmath.TimeSeriesMath)
-		 */
-		@Override
-		public TimeSeriesMath reverseRate(TimeSeriesMath tsm) throws RatingException {
-			TimeSeriesMath results;
-			if (ratings != null) {
-				results = ratings.reverseRate(tsm);
-			}
-			else if (mathExpression != null) {
-				throw new RatingException("Cannot reverse rate a source rating formula");
-			}
-			else {
-				throw new RatingException("Source rating has no information.");
-			}
-			return results;
-		}
+
 		/* (non-Javadoc)
 		 * @see org.opendcs.IRating#getIndParamCount()
 		 */
