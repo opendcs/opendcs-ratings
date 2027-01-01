@@ -8,7 +8,7 @@ dependencies {
     annotationProcessor(libs.service.annotations)
 
     testImplementation(libs.bundles.junit.api)
-    testRuntimeOnly(libs.junit.engine)
+    testRuntimeOnly(libs.bundles.junit.platform)
 }
 
 configurations.implementation.extendsFrom(configurations.annotationProcessor)
