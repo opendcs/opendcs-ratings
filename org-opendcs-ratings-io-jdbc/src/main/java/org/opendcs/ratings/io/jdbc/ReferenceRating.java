@@ -27,7 +27,6 @@ import org.jooq.impl.DSL;
 import org.opendcs.ratings.IRating;
 import org.opendcs.ratings.RatingException;
 import org.opendcs.ratings.RatingSet;
-import org.opendcs.ratings.TimeSeriesRater;
 import org.opendcs.ratings.io.ReferenceRatingContainer;
 import org.opendcs.ratings.util.OpenDcsLoggerFactory;
 import org.slf4j.Logger;
