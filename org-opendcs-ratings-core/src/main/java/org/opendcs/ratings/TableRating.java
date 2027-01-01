@@ -8,7 +8,6 @@
 
 package org.opendcs.ratings;
 
-import hec.lang.Observable;
 import hec.util.TextUtil;
 import mil.army.usace.hec.metadata.UnitUtil;
 import org.opendcs.ratings.RatingConst.RatingMethod;
@@ -743,14 +742,7 @@ public class TableRating extends AbstractRating {
 			try {
 				super._setData(rc);
 				TableRatingContainer trc = (TableRatingContainer)rc;
-				if (values != null)
-				{
-					for (RatingValue value : values) value.deleteObserver(this);
-				}
-				if(extensionValues != null)
-				{
-					for (RatingValue value : extensionValues) value.deleteObserver(this);
-				}
+
 				RatingValue[] values = new RatingValue[trc.values.length];
 				for (int i = 0; i < trc.values.length; ++i) {
 					values[i] = new RatingValue(trc.values[i]);
@@ -780,8 +772,6 @@ public class TableRating extends AbstractRating {
 						trc.createDateMillis,
 						trc.active,
 						trc.description);
-				observationTarget.setChanged();
-				observationTarget.notifyObservers();
 			}
 			catch (Throwable t) {
 				if (t instanceof RatingException) throw (RatingException)t;
@@ -1131,7 +1121,6 @@ public class TableRating extends AbstractRating {
 			//-----------------------//
 			// finish initialization //
 			//-----------------------//
-			if (observationTarget == null) observationTarget = new Observable();
 			this.values = values;
 			this.extensionValues = extensionValues;
 			this.effectiveValues = effectiveValues == null ? values : effectiveValues;
@@ -1147,16 +1136,6 @@ public class TableRating extends AbstractRating {
 			setCreateDate(createDate);
 			setActive(active);
 			setDescription(description);
-			if (this.values != null) {
-				for (RatingValue value : this.values) {
-					value.addObserver(this);
-				}
-				if (this.extensionValues != null) {
-					for (RatingValue extensionValue : this.extensionValues) {
-						extensionValue.addObserver(this);
-					}
-				}
-			}
 		}
 	}	
 

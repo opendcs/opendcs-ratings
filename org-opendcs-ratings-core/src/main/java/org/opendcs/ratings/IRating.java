@@ -1,8 +1,5 @@
 package org.opendcs.ratings;
 
-import hec.hecmath.TimeSeriesMath;
-import hec.io.TimeSeriesContainer;
-
 /**
  * Generalized rating interface
  *
@@ -222,38 +219,6 @@ public interface IRating {
 	 * @throws RatingException on error
 	 */
 	double[] rate(long[] valTimes, double[][] indVals) throws RatingException;
-	
-	/**
-	 * Rates the values in the specified TimeSeriesContainer to generate a resulting TimeSeriesContainer. The rating must be for a single independent parameter.
-	 * @param tsc The TimeSeriesContainer of independent values.
-	 * @return The TimeSeriesContainer of dependent values.
-	 * @throws RatingException on error
-	 */
-	TimeSeriesContainer rate(TimeSeriesContainer tsc) throws RatingException;
-	
-	/**
-	 * Rates the values in the specified TimeSeriesContainer objects to generate a resulting TimeSeriesContainer. The rating must be for as many independent parameters as the length of tscs.
-	 * @param tscs The TimeSeriesContainers of independent values, one for each independent parameter.
-	 * @return The TimeSeriesContainer of dependent values.
-	 * @throws RatingException on error
-	 */
-	TimeSeriesContainer rate(TimeSeriesContainer[] tscs) throws RatingException;
-	
-	/**
-	 * Rates the values in the specified TimeSeriesMath to generate a resulting TimeSeriesMath. The rating must be for a single independent parameter.
-	 * @param tsm The TimeSeriesMath of independent values.
-	 * @return The TimeSeriesMath of dependent values.
-	 * @throws RatingException on error
-	 */
-	TimeSeriesMath rate(TimeSeriesMath tsm) throws RatingException;
-	
-	/**
-	 * Rates the values in the specified TimeSeriesMath objects to generate a resulting TimeSeriesMath. The rating must be for as many independent parameters as the length of tscs.
-	 * @param tsms The TimeSeriesMaths of independent values, one for each independent parameter.
-	 * @return The TimeSeriesMath of dependent values.
-	 * @throws RatingException on error
-	 */
-	TimeSeriesMath rate(TimeSeriesMath[] tsms) throws RatingException;
 
 	/**
 	 * Finds the independent value for a single independent value.  The rating must be for a single independent parameter.
@@ -297,22 +262,6 @@ public interface IRating {
 	 * @throws RatingException on error
 	 */
 	double[] reverseRate(long[] valTimes, double[] depVals) throws RatingException;
-
-	/**
-	 * Rates the values in the specified TimeSeriesContainer to generate a resulting TimeSeriesContainer. The rating must be for a single independent parameter.
-	 * @param tsc The TimeSeriesContainer of dependent values.
-	 * @return The TimeSeriesContainer of independent values.
-	 * @throws RatingException on error
-	 */
-	TimeSeriesContainer reverseRate(TimeSeriesContainer tsc) throws RatingException;
-
-	/**
-	 * Rates the values in the specified TimeSeriesMath to generate a resulting TimeSeriesMath. The rating must be for a single independent parameter.
-	 * @param tsm The TimeSeriesMath of dependent values.
-	 * @return The TimeSeriesMath of independent values.
-	 * @throws RatingException on error
-	 */
-	TimeSeriesMath reverseRate(TimeSeriesMath tsm) throws RatingException;
 
 	/**
 	 * Retrieves the number of independent parameters for this rating.

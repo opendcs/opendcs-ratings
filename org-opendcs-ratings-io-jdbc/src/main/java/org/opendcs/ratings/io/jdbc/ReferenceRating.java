@@ -16,8 +16,6 @@
 
 package org.opendcs.ratings.io.jdbc;
 
-import hec.hecmath.TimeSeriesMath;
-import hec.io.TimeSeriesContainer;
 import hec.util.TextUtil;
 import mil.army.usace.hec.metadata.*;
 import mil.army.usace.hec.metadata.constants.NumericalConstants;
@@ -99,8 +97,6 @@ public class ReferenceRating implements IRating, VerticalDatum {
     protected String[] dataUnits = null;
 
     protected VerticalDatumContainer vdc = null;
-
-    protected TimeSeriesRater tsRater = null;
 
     protected JdbcRatingSet parent = null;
 
@@ -618,23 +614,7 @@ public class ReferenceRating implements IRating, VerticalDatum {
         } finally {
             releaseConnection(conn);
         }
-    }
-
-    public double[][] conertToDoubleArr(DOUBLE_TAB_TAB_T extent)
-    {
-        double[][] retval = new double[extent.size()][];
-        for(int i = 0; i < extent.size(); i++)
-        {
-            DOUBLE_TAB_T values = extent.get(i);
-            double[] retvalValues = new double[values.size()];
-            for(int j = 0; j < values.size(); j++)
-            {
-                retvalValues[j] = values.get(j);
-            }
-            retval[i] = retvalValues;
-        }
-        return retval;
-    }
+    }    
 
     /* (non-Javadoc)
      * @see org.opendcs.IRating#getEffectiveDates()
@@ -859,81 +839,7 @@ public class ReferenceRating implements IRating, VerticalDatum {
         }
     }
 
-    private STR_TAB_T convertStrings(String[] units)
-    {
-        STR_TAB_T retval = new STR_TAB_T();
-        Collections.addAll(retval, units);
-        return retval;
-    }
-
-    private DOUBLE_TAB_TAB_T convertDoubleDoubles(double[][] indVals)
-    {
-        DOUBLE_TAB_TAB_T retval = new DOUBLE_TAB_TAB_T();
-        for(double[] values : indVals)
-        {
-            DOUBLE_TAB_T doubleTabT = new DOUBLE_TAB_T();
-            for(double value : values)
-            {
-                doubleTabT.add(value);
-            }
-            retval.add(doubleTabT);
-        }
-        return retval;
-    }
-
-    /* (non-Javadoc)
-     * @see org.opendcs.ratings.IRating#rate(hec.io.TimeSeriesContainer)
-     */
-    @Override
-    public TimeSeriesContainer rate(TimeSeriesContainer tsc) throws RatingException {
-        TimeSeriesContainer[] tscs = {tsc};
-        return rate(tscs);
-    }
-
-    /* (non-Javadoc)
-     * @see org.opendcs.ratings.IRating#rate(hec.io.TimeSeriesContainer[])
-     */
-    @Override
-    public synchronized TimeSeriesContainer rate(TimeSeriesContainer[] tscs) throws RatingException {
-        if (tsRater == null) {
-            tsRater = new TimeSeriesRater(this);
-        }
-        return tsRater.rate(tscs);
-    }
-
-    /* (non-Javadoc)
-     * @see org.opendcs.IRating#rate(hec.hecmath.TimeSeriesMath)
-     */
-    @Override
-    public TimeSeriesMath rate(TimeSeriesMath tsm) throws RatingException {
-        try {
-            return new TimeSeriesMath(rate((TimeSeriesContainer) tsm.getData()));
-        } catch (Throwable t) {
-            if (t instanceof RatingException) {
-                throw (RatingException) t;
-            }
-            throw new RatingException(t);
-        }
-    }
-
-    /* (non-Javadoc)
-     * @see org.opendcs.IRating#rate(hec.hecmath.TimeSeriesMath[])
-     */
-    @Override
-    public TimeSeriesMath rate(TimeSeriesMath[] tsms) throws RatingException {
-        TimeSeriesContainer[] tscs = new TimeSeriesContainer[tsms.length];
-        try {
-            for (int i = 0; i < tsms.length; ++i) {
-                tscs[i] = (TimeSeriesContainer) tsms[i].getData();
-            }
-            return new TimeSeriesMath(rate(tscs));
-        } catch (Throwable t) {
-            if (t instanceof RatingException) {
-                throw (RatingException) t;
-            }
-            throw new RatingException(t);
-        }
-    }
+    
 
     /* (non-Javadoc)
      * @see org.opendcs.ratings.IRating#reverseRate(double)
@@ -999,62 +905,7 @@ public class ReferenceRating implements IRating, VerticalDatum {
         }
     }
 
-    private DATE_TABLE_TYPE convertDateVals(long[] valTimes)
-    {
-        DATE_TABLE_TYPE dateTableType = new DATE_TABLE_TYPE();
-        for(long val : valTimes)
-        {
-            dateTableType.add(new Timestamp(val));
-        }
-        return dateTableType;
-    }
 
-    private DOUBLE_TAB_T convertDoubleVals(double[] depVals)
-    {
-        DOUBLE_TAB_T doubleTabT = new DOUBLE_TAB_T();
-        for(double val : depVals)
-        {
-            doubleTabT.add(val);
-        }
-        return doubleTabT;
-    }
-
-    private double[] convertDoubleTabTValues(DOUBLE_TAB_T values)
-    {
-        double[] retval = new double[values.size()];
-        for(int i = 0; i < values.size();i++)
-        {
-            Double value = values.get(i);
-			retval[i] = Objects.requireNonNullElse(value, NumericalConstants.HEC_UNDEFINED_DOUBLE);
-        }
-        return retval;
-    }
-
-    /* (non-Javadoc)
-     * @see org.opendcs.ratings.IRating#reverseRate(hec.io.TimeSeriesContainer)
-     */
-    @Override
-    public synchronized TimeSeriesContainer reverseRate(TimeSeriesContainer tsc) throws RatingException {
-        if (tsRater == null) {
-            tsRater = new TimeSeriesRater(this);
-        }
-        return tsRater.reverseRate(tsc);
-    }
-
-    /* (non-Javadoc)
-     * @see org.opendcs.IRating#reverseRate(hec.hecmath.TimeSeriesMath)
-     */
-    @Override
-    public TimeSeriesMath reverseRate(TimeSeriesMath tsm) throws RatingException {
-        try {
-            return new TimeSeriesMath(reverseRate((TimeSeriesContainer) tsm.getData()));
-        } catch (Throwable t) {
-            if (t instanceof RatingException) {
-                throw (RatingException) t;
-            }
-            throw new RatingException(t);
-        }
-    }
 
     /* (non-Javadoc)
      * @see org.opendcs.IRating#getIndParamCount()

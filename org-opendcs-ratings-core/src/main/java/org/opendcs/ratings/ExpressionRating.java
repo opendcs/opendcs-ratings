@@ -361,8 +361,6 @@ public class ExpressionRating extends AbstractRating {
 				super._setData(rc);
 				ExpressionRatingContainer erc = (ExpressionRatingContainer)rc;
 				this.setExpression(erc.expression);
-				observationTarget.setChanged();
-				observationTarget.notifyObservers();
 			}
 			catch (Throwable t) {
 				if (t instanceof RatingException) throw (RatingException)t;

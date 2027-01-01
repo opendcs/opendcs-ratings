@@ -126,7 +126,6 @@ public class UsgsStreamTableRating extends TableRating {
 				String heightUnit = TextUtil.split(urc.unitsId, ";")[0];
 				this.offsets.ratingUnitsId = String.format("%s;%s", heightUnit, heightUnit);
 			}
-			this.offsets.addObserver(this);
 		}
 		if (urc.shifts != null) {
 			setShifts(RatingSetFactory.ratingSet(urc.shifts));
@@ -839,17 +838,7 @@ public class UsgsStreamTableRating extends TableRating {
 		synchronized(this) {
 			if (!(rc instanceof UsgsStreamTableRatingContainer)) throw new RatingException("setData() requires a UsgsStreamTableRatingContainer object.");
 			UsgsStreamTableRatingContainer ustrc = (UsgsStreamTableRatingContainer)rc;
-			if(values != null)
-			{
-				for (RatingValue value : values)
-				{
-					value.deleteObserver(this);
-				}
-			}
-			if(extensionValues != null)
-			{
-				for (RatingValue value : extensionValues) value.deleteObserver(this);
-			}
+
 			RatingValue[] values = new RatingValue[ustrc.values.length];
 			RatingValue[] extensionValues = null;
 			for (int i = 0; i < ustrc.values.length; ++i) {
@@ -879,8 +868,6 @@ public class UsgsStreamTableRating extends TableRating {
 			setShifts(ustrc.shifts == null ? null : RatingSetFactory.ratingSet(ustrc.shifts));
 			setOffsets(ustrc.offsets == null ? null : new TableRating(ustrc.offsets));
 
-			observationTarget.setChanged();
-			observationTarget.notifyObservers();
 		}
 	}
 

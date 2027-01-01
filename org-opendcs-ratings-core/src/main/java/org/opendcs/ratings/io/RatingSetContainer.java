@@ -8,8 +8,6 @@
 
 package org.opendcs.ratings.io;
 
-
-import hec.io.DataContainer;
 import hec.io.HecIoException;
 import mil.army.usace.hec.metadata.VerticalDatum;
 import mil.army.usace.hec.metadata.VerticalDatumContainer;

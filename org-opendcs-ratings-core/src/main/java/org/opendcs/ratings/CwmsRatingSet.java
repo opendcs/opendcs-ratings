@@ -17,8 +17,7 @@
 package org.opendcs.ratings;
 
 
-import hec.hecmath.TimeSeriesMath;
-import hec.io.TimeSeriesContainer;
+
 import mil.army.usace.hec.metadata.VerticalDatum;
 import org.opendcs.ratings.io.RatingSetContainer;
 
@@ -81,23 +80,7 @@ public interface CwmsRatingSet extends VerticalDatum {
     double[] rate(long valueTime, double[][] indVals)throws RatingException;
 
     double[] rate(long[] valTimes, double[][] indVals)throws RatingException;
-
-    TimeSeriesContainer rate(TimeSeriesContainer tsc)throws RatingException;
-
-    TimeSeriesContainer rate(TimeSeriesContainer tsc, String ratedUnitStr)throws RatingException;
-
-    TimeSeriesContainer rate(TimeSeriesContainer[] tscs)throws RatingException;
-
-    TimeSeriesContainer rate(TimeSeriesContainer[] tscs, String ratedUnitStr)throws RatingException;
-
-    TimeSeriesMath rate(TimeSeriesMath tsm)throws RatingException;
-
-    TimeSeriesMath rate(TimeSeriesMath tsm, String ratedUnitStr)throws RatingException;
-
-    TimeSeriesMath rate(TimeSeriesMath[] tsms)throws RatingException;
-
-    TimeSeriesMath rate(TimeSeriesMath[] tsms, String ratedUnitStr)throws RatingException;
-
+    
     double rateOne(double... indVals)throws RatingException;
 
     double rateOne(long valueTime, double[] indVals)throws RatingException;
@@ -125,10 +108,6 @@ public interface CwmsRatingSet extends VerticalDatum {
     double[] reverseRate(long valTime, double[] depVal) throws RatingException;
 
     double[] reverseRate(long[] valTime, double[] depVal) throws RatingException;
-
-    TimeSeriesContainer reverseRate(TimeSeriesContainer tsc) throws RatingException;
-
-    TimeSeriesMath reverseRate(TimeSeriesMath tsm) throws RatingException;
 
     void setAllowUnsafe(boolean allowUnsafe);
 

@@ -8,26 +8,13 @@
 
 package org.opendcs.ratings;
 
-import java.util.Observer;
-
-
 /**
  * Interface to be implemented by all CWMS-style rating objects
  *
  * @author Mike Perryman
  */
 public interface ICwmsRating extends IRating {
-
-	/**
-	 * Registers an Observer object to receive updates when the IRatingCore object changes
-	 * @param o The Observer object to receive updates
-	 */
-    void addObserver(Observer o);
-	/**
-	 * Unregisters an Observer object from receiving updates when the IRatingCore object changes
-	 * @param o The Observer object to unregister
-	 */
-    void deleteObserver(Observer o);
+	
 	/**
 	 * Retrieves the rating specification identifier.
 	 * @return The rating specification identifier

@@ -8,8 +8,6 @@
 
 package org.opendcs.ratings;
 
-import hec.hecmath.TimeSeriesMath;
-import hec.io.TimeSeriesContainer;
 import mil.army.usace.hec.metadata.DataSetException;
 import mil.army.usace.hec.metadata.VerticalDatum;
 import mil.army.usace.hec.metadata.VerticalDatumContainer;
@@ -237,108 +235,6 @@ public class RatingSet implements IRating, VerticalDatum {
         return this.composedRatingSet.rate(valueSets, valueTimes);
     }
 
-    /**
-     * Rates the values in a TimeSeriesContainer and returns the results in a new TimeSeriesContainer.
-     * The rating must be for a single independent parameter.
-     *
-     * @param tsc The TimeSeriesContainer to rate
-     * @return A TimeSeriesContainer of the rated values. The rated unit is the native unit of dependent parameter of the rating.
-     * @throws RatingException on error
-     */
-    @Override
-    public TimeSeriesContainer rate(TimeSeriesContainer tsc) throws RatingException {
-        return this.composedRatingSet.rate(tsc);
-    }
-
-    /**
-     * Rates the values in a TimeSeriesContainer and returns the results in a new TimeSeriesContainer with the specified unit.
-     * The rating must be for a single independent parameter.
-     *
-     * @param tsc          The TimeSeriesContainer to rate
-     * @param ratedUnitStr The unit to return the rated values in.
-     * @return A TimeSeriesContainer of the rated values. The rated unit is the specified unit.
-     * @throws RatingException on error
-     */
-    public TimeSeriesContainer rate(TimeSeriesContainer tsc, String ratedUnitStr) throws RatingException {
-        return this.composedRatingSet.rate(tsc, ratedUnitStr);
-    }
-
-    /**
-     * Rates the values in a set of TimeSeriesContainers and returns the results in a new TimeSeriesContainer.
-     * The rating must be for as many independent parameters as the number of TimeSeriesContainers.
-     * If all the TimeSeriesContainers have the same interval the rated TimeSeriesContainer will have the same interval, otherwise
-     * the rated TimeSeriesContainer will have an interval of 0 (irregular).  The rated TimeSeriesContainer will have values
-     * only at times that are common to all the input TimeSeriesContainers.
-     *
-     * @param tscs The TimeSeriesContainers to rate, in order of the independent parameters of the rating.
-     * @return A TimeSeriesContainer of the rated values. The rated unit is the native unit of the dependent parameter of the rating.
-     * @throws RatingException on error
-     */
-    @Override
-    public TimeSeriesContainer rate(TimeSeriesContainer[] tscs) throws RatingException {
-        return this.composedRatingSet.rate(tscs);
-    }
-
-    /**
-     * Rates the values in a set of TimeSeriesContainers and returns the results in a new TimeSeriesContainer with the specified unit.
-     * The rating must be for as many independent parameters as the number of TimeSeriesContainers.
-     * If all the TimeSeriesContainers have the same interval the rated TimeSeriesContainer will have the same interval, otherwise
-     * the rated TimeSeriesContainer will have an interval of 0 (irregular).  The rated TimeSeriesContainer will have values
-     * only at times that are common to all the input TimeSeriesContainers.
-     *
-     * @param tscs         The TimeSeriesContainers to rate, in order of the independent parameters of the rating.
-     * @param ratedUnitStr The unit to return the rated values in.
-     * @return A TimeSeriesContainer of the rated values. The rated unit is the specified unit.
-     * @throws RatingException on error
-     */
-    public TimeSeriesContainer rate(TimeSeriesContainer[] tscs, String ratedUnitStr) throws RatingException {
-        return this.composedRatingSet.rate(tscs, ratedUnitStr);
-    }
-
-    /* (non-Javadoc)
-     * @see org.opendcs.IRating#rate(hec.hecmath.TimeSeriesMath)
-     */
-    @Override
-    public TimeSeriesMath rate(TimeSeriesMath tsm) throws RatingException {
-        return this.composedRatingSet.rate(tsm);
-    }
-
-    /**
-     * Rates the values in a TimeSeriesMath and returns the results in a new TimeSeriesMath with the specified unit.
-     * The rating must be for a single independent parameter.
-     *
-     * @param tsm          The TimeSeriesMath to rate
-     * @param ratedUnitStr The unit to return the rated values in.
-     * @return A TimeSeriesMath of the rated values. The rated unit is the specified unit.
-     * @throws RatingException on error
-     */
-    public TimeSeriesMath rate(TimeSeriesMath tsm, String ratedUnitStr) throws RatingException {
-        return this.composedRatingSet.rate(tsm, ratedUnitStr);
-    }
-
-    /* (non-Javadoc)
-     * @see org.opendcs.IRating#rate(hec.hecmath.TimeSeriesMath[])
-     */
-    @Override
-    public TimeSeriesMath rate(TimeSeriesMath[] tsms) throws RatingException {
-        return this.composedRatingSet.rate(tsms);
-    }
-
-    /**
-     * Rates the values in a set of TimeSeriesMaths and returns the results in a new TimeSeriesMath with the specified unit.
-     * The rating must be for as many independent parameters as the number of TimeSeriesMaths.
-     * If all the TimeSeriesMaths have the same interval the rated TimeSeriesMath will have the same interval, otherwise
-     * the rated TimeSeriesMath will have an interval of 0 (irregular).  The rated TimeSeriesMath will have values
-     * only at times that are common to all the input TimeSeriesMaths.
-     *
-     * @param tsms         The TimeSeriesMaths to rate, in order of the independent parameters of the rating.
-     * @param ratedUnitStr The unit to return the rated values in.
-     * @return A TimeSeriesMath of the rated values. The rated unit is the specified unit.
-     * @throws RatingException on error
-     */
-    public TimeSeriesMath rate(TimeSeriesMath[] tsms, String ratedUnitStr) throws RatingException {
-        return this.composedRatingSet.rate(tsms, ratedUnitStr);
-    }
 
     /**
      * Retrieves the rating specification including all meta data.
@@ -731,22 +627,6 @@ public class RatingSet implements IRating, VerticalDatum {
     @Override
     public double[] reverseRate(long[] valTimes, double[] depVals) throws RatingException {
         return this.composedRatingSet.reverseRate(valTimes, depVals);
-    }
-
-    /* (non-Javadoc)
-     * @see org.opendcs.ratings.IRating#reverseRate(hec.io.TimeSeriesContainer)
-     */
-    @Override
-    public TimeSeriesContainer reverseRate(TimeSeriesContainer tsc) throws RatingException {
-        return this.composedRatingSet.reverseRate(tsc);
-    }
-
-    /* (non-Javadoc)
-     * @see org.opendcs.IRating#reverseRate(hec.hecmath.TimeSeriesMath)
-     */
-    @Override
-    public TimeSeriesMath reverseRate(TimeSeriesMath tsm) throws RatingException {
-        return this.composedRatingSet.reverseRate(tsm);
     }
 
     /* (non-Javadoc)

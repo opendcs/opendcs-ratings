@@ -16,8 +16,6 @@
 
 package org.opendcs.ratings.io;
 
-import hec.hecmath.TextMath;
-import hec.io.TextContainer;
 import org.opendcs.ratings.*;
 import org.w3c.dom.Node;
 import rma.util.lookup.Lookup;
@@ -42,8 +40,6 @@ public interface RatingXmlCompatUtil {
 
     RatingSet createRatingSet(String xmlText) throws RatingException;
 
-    AbstractRatingSet createRatingSet(TextContainer tc) throws RatingException;
-
     AbstractRatingSet createRatingSet(String xmlStr, boolean isCompressed) throws RatingException;
 
     RatingSpec createRatingSpec(String templateXml, String specXml) throws RatingException;
@@ -52,7 +48,4 @@ public interface RatingXmlCompatUtil {
 
     String toXml(RatingSpec ratingSpec, CharSequence indent, int level, boolean includeTemplate);
 
-    TextContainer getDssData(AbstractRatingSet composedRatingSet) throws RatingException;
-
-    AbstractRatingSet createRatingSet(TextMath tm) throws RatingException;
 }

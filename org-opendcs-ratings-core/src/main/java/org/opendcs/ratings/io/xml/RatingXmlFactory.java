@@ -18,8 +18,6 @@ package org.opendcs.ratings.io.xml;
 
 
 import hec.hecmath.HecMathException;
-import hec.hecmath.TextMath;
-import hec.io.TextContainer;
 import hec.util.TextUtil;
 import org.opendcs.ratings.*;
 import org.opendcs.ratings.io.*;
@@ -241,33 +239,7 @@ public final class RatingXmlFactory {
         } catch (RuntimeException | IOException t) {
             throw new RatingException(t);
         }
-    }
-
-    /**
-     * Factory Constructor from TextContainer (as read from DSS)
-     *
-     * @param tc The TextContainer object to initialize from
-     * @throws RatingException any errors transforming serialized rating into data object
-     */
-    public static AbstractRatingSet ratingSet(TextContainer tc) throws RatingException {
-        String[] lines = tc.text.split("\\n");
-        String className = RatingSet.class.getName();
-        for (int i = 0; i < lines.length - 1; ++i) {
-            if (lines[i].equals(className)) {
-                int extra = lines[i + 1].length() % 4;
-                int last = lines[i + 1].length() - extra;
-                String compressedXml = lines[i + 1].substring(0, last);
-                try {
-                    String uncompressed = TextUtil.uncompress(compressedXml, "base64");
-                    RatingSetContainer container = RatingSetContainerXmlFactory.ratingSetContainerFromXml(uncompressed);
-                    return RatingSetFactory.ratingSet(container);
-                } catch (Exception e) {
-                    throw new RatingException(e);
-                }
-            }
-        }
-        throw new RatingException("Invalid text for RatingSet");
-    }
+    }    
 
     /**
      * Factory Constructor from an uncompressed XML instance
@@ -314,35 +286,5 @@ public final class RatingXmlFactory {
         return RatingSetFactory.ratingSet(container);
     }
 
-    /**
-     * Factory Constructor from TextMath (as read from DSS)
-     *
-     * @param tm The TextMath object to initialize from
-     * @throws RatingException any errors transforming serialized rating into data object
-     */
-    public static AbstractRatingSet ratingSet(TextMath tm) throws RatingException {
-        try {
-            return ratingSet((TextContainer) tm.getData());
-        } catch (HecMathException | RuntimeException e) {
-            throw new RatingException(e);
-        }
-    }
 
-    /**
-     * Retrieves a TextContainer containing the data of this object, suitable for storing to DSS.
-     *
-     * @param ratingSet rating set to serialize into text container
-     * @return The TextContainer
-     * @throws RatingException any errors reading from dss or processing the data
-     */
-    public static TextContainer textContainer(AbstractRatingSet ratingSet) throws RatingException {
-        try {
-            TextContainer tc = new TextContainer();
-            tc.fullName = ratingSet.getDssPathname();
-            tc.text = String.format("%s\n%s", RatingSet.class.getName(), toCompressedXml(ratingSet));
-            return tc;
-        } catch (RuntimeException t) {
-            throw new RatingException(t);
-        }
-    }
 }

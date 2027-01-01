@@ -16,9 +16,6 @@
 
 package org.opendcs.ratings.io.xml;
 
-
-import hec.hecmath.TextMath;
-import hec.io.TextContainer;
 import org.opendcs.ratings.*;
 import org.opendcs.ratings.io.RatingXmlCompatUtil;
 import org.w3c.dom.Node;
@@ -52,11 +49,6 @@ public class RatingXmlCompatService implements RatingXmlCompatUtil {
     }
 
     @Override
-    public AbstractRatingSet createRatingSet(TextContainer tc) throws RatingException {
-        return RatingXmlFactory.ratingSet(tc);
-    }
-
-    @Override
     public AbstractRatingSet createRatingSet(String xmlStr, boolean isCompressed) throws RatingException {
         return RatingXmlFactory.ratingSet(xmlStr, isCompressed);
     }
@@ -74,15 +66,5 @@ public class RatingXmlCompatService implements RatingXmlCompatUtil {
     @Override
     public String toXml(RatingSpec ratingSpec, CharSequence indent, int level, boolean includeTemplate) {
         return RatingSpecXmlFactory.toXml(ratingSpec, indent, level, includeTemplate);
-    }
-
-    @Override
-    public TextContainer getDssData(AbstractRatingSet ratingSet) throws RatingException {
-        return RatingXmlFactory.textContainer(ratingSet);
-    }
-
-    @Override
-    public AbstractRatingSet createRatingSet(TextMath tm) throws RatingException {
-        return RatingXmlFactory.ratingSet(tm);
-    }
+    }    
 }

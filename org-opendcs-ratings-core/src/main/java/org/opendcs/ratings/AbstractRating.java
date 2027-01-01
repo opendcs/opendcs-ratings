@@ -8,8 +8,6 @@
 
 package org.opendcs.ratings;
 
-import hec.hecmath.TimeSeriesMath;
-import hec.io.TimeSeriesContainer;
 import hec.lang.Const;
 import hec.lang.Observable;
 import hec.util.TextUtil;
@@ -22,7 +20,6 @@ import org.slf4j.Logger;
 import rma.lang.Modifiable;
 
 import java.util.Arrays;
-import java.util.Observer;
 
 import static hec.lang.Const.UNDEFINED_TIME;
 import static hec.util.TextUtil.replaceAll;
@@ -34,14 +31,10 @@ import static org.opendcs.ratings.RatingConst.*;
  *
  * @author Mike Perryman
  */
-public abstract class AbstractRating implements Observer, ICwmsRating , VerticalDatum, Modifiable{
+public abstract class AbstractRating implements ICwmsRating , VerticalDatum, Modifiable{
 
 	private static final Logger log = OpenDcsLoggerFactory.getLogger();
 
-	/**
-	 * Object that provides the Observable-by-composition functionality
-	 */
-	protected Observable observationTarget = null;
 	/**
 	 * The identifier of the office that owns the rating
 	 */
@@ -136,28 +129,7 @@ public abstract class AbstractRating implements Observer, ICwmsRating , Vertical
 				split(replaceAll(units1, SEPARATOR2, SEPARATOR3, "L"), SEPARATOR3, "L"),
 				split(replaceAll(units2, SEPARATOR2, SEPARATOR3, "L"), SEPARATOR3, "L"));
 	}
-	/* (non-Javadoc)
-	 * @see org.opendcs.ratings.ICwmsRating#addObserver(java.util.Observer)
-	 */
-	@Override
-	public void addObserver(Observer o) {
-		synchronized(this) {
-            if(observationTarget != null) {
-                observationTarget.addObserver(o);
-            }
-		}
-	}
-	/* (non-Javadoc)
-	 * @see org.opendcs.ratings.ICwmsRating#deleteObserver(java.util.Observer)
-	 */
-	@Override
-	public void deleteObserver(Observer o) {
-		synchronized(this) {
-            if(observationTarget != null) {
-                observationTarget.deleteObserver(o);
-            }
-		}
-	}
+
 	/* (non-Javadoc)
 	 * @see org.opendcs.ratings.ICwmsRating#getRatingSpecId()
 	 */
@@ -526,8 +498,6 @@ public abstract class AbstractRating implements Observer, ICwmsRating , Vertical
 	public void setEffectiveDate(long effectiveDate) throws RatingException {
 		synchronized(this) {
 			this.effectiveDate = effectiveDate;
-			observationTarget.setChanged();
-			observationTarget.notifyObservers();
 		}
 	}
 		
@@ -547,8 +517,6 @@ public abstract class AbstractRating implements Observer, ICwmsRating , Vertical
 	public void setTransitionStartDate(long transitionStartDate) {
 		synchronized(this) {
 			this.transitionStartDate = transitionStartDate;
-			observationTarget.setChanged();
-			observationTarget.notifyObservers();
 	}
 	}
 	/**
@@ -587,8 +555,6 @@ public abstract class AbstractRating implements Observer, ICwmsRating , Vertical
 	public void setActive(boolean active) {
 		synchronized(this) {
 			this.active = active;
-			observationTarget.setChanged();
-			observationTarget.notifyObservers();
 	}
 	}
 	/* (non-Javadoc)
@@ -609,16 +575,7 @@ public abstract class AbstractRating implements Observer, ICwmsRating , Vertical
 			this.description = description;
 		}
 	}
-	/* (non-Javadoc)
-	 * @see java.util.Observer#update(java.util.Observable, java.lang.Object)
-	 */
-	@Override
-	public void update(java.util.Observable o, Object arg) {
-		synchronized(this) {
-			observationTarget.setChanged();
-			observationTarget.notifyObservers();
-		}
-	}
+
 	/* (non-Javadoc)
 	 * @see org.opendcs.ratings.ICwmsRating#getDefaultValuetime()
 	 */
@@ -702,53 +659,7 @@ public abstract class AbstractRating implements Observer, ICwmsRating , Vertical
 	 * @throws RatingException on error
 	 */
 	public abstract void setData(AbstractRatingContainer rc) throws RatingException;
-	/* (non-Javadoc)
-	 * @see org.opendcs.ratings.IRating#rate(hec.io.TimeSeriesContainer)
-	 */
-	@Override
-	public TimeSeriesContainer rate(TimeSeriesContainer tsc) throws RatingException {
-		TimeSeriesContainer[] tscs = {tsc};
-		return rate(tscs);
-	}
 
-	/* (non-Javadoc)
-	 * @see org.opendcs.ratings.IRating#rate(hec.io.TimeSeriesContainer[])
-	 */
-	@Override
-	public TimeSeriesContainer rate(TimeSeriesContainer[] tscs) throws RatingException {
-        TimeSeriesRater tsRater = new TimeSeriesRater(this, allowUnsafe, warnUnsafe);
-        return tsRater.rate(tscs);
-	}
-	/* (non-Javadoc)
-	 * @see org.opendcs.IRating#rate(hec.hecmath.TimeSeriesMath)
-	 */
-	@Override
-	public TimeSeriesMath rate(TimeSeriesMath tsm) throws RatingException {
-		try {
-			return new TimeSeriesMath(rate((TimeSeriesContainer)tsm.getData()));
-		}
-		catch (Throwable t) {
-			if (t instanceof RatingException) throw (RatingException) t;
-			throw new RatingException(t);
-		}
-	}
-	/* (non-Javadoc)
-	 * @see org.opendcs.IRating#rate(hec.hecmath.TimeSeriesMath[])
-	 */
-	@Override
-	public TimeSeriesMath rate(TimeSeriesMath[] tsms) throws RatingException {
-		TimeSeriesContainer[] tscs = new TimeSeriesContainer[tsms.length];
-		try {
-			for (int i = 0; i < tsms.length; ++i) {
-				tscs[i] = (TimeSeriesContainer)tsms[i].getData();
-			}
-			return new TimeSeriesMath(rate(tscs));
-		}
-		catch (Throwable t) {
-			if (t instanceof RatingException) throw (RatingException) t;
-			throw new RatingException(t);
-		}
-	}
 	/* (non-Javadoc)
 	 * @see org.opendcs.ratings.IRating#reverseRate(double)
 	 */
@@ -790,26 +701,7 @@ public abstract class AbstractRating implements Observer, ICwmsRating , Vertical
 	 */
 	@Override
 	public abstract double[] reverseRate(long[] valTimes, double[] depVals)	throws RatingException ;
-	/* (non-Javadoc)
-	 * @see org.opendcs.ratings.IRating#reverseRate(hec.io.TimeSeriesContainer)
-	 */
-	@Override
-	public TimeSeriesContainer reverseRate(TimeSeriesContainer tsc) throws RatingException {
-        TimeSeriesRater tsRater = new TimeSeriesRater(this, allowUnsafe, warnUnsafe);
-        return tsRater.reverseRate(tsc);
-	}
-	/* (non-Javadoc)
-	 * @see org.opendcs.IRating#reverseRate(hec.hecmath.TimeSeriesMath)
-	 */
-	public TimeSeriesMath reverseRate(TimeSeriesMath tsm) throws RatingException {
-		try {
-			return new TimeSeriesMath(reverseRate((TimeSeriesContainer)tsm.getData()));
-		}
-		catch (Throwable t) {
-			if (t instanceof RatingException) throw (RatingException) t;
-			throw new RatingException(t);
-		}
-	}
+
 	/* (non-Javadoc)
 	 * @see mil.army.usace.hec.metadata.VerticalDatum#getNativeVerticalDatum()
 	 */
